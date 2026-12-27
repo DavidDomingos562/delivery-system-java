@@ -21,7 +21,7 @@ public class PedidoServices {
         double total = carrinho.calcularTotal();
 
         Pedido pedido = new Pedido(usuario, restaurante, itens, total);
-        restaurante.receberPedido(pedido);
+        //restaurante.receberPedido(pedido);
         notificar.notificarPedido(pedido);
         carrinho.limparCarrinho();
 
