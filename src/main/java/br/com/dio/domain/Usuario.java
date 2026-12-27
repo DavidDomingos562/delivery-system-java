@@ -16,12 +16,16 @@ public class Usuario {
 
     private String nome;
     private String email;
+    private String password;
+    private String number;
 
     @Builder
-    public Usuario(String nome, String email) {
+    public Usuario(String nome, String email, String password, String number) {
         this.id = GERADOR_ID.getAndIncrement();
         this.nome = nome;
         this.email = email;
+        this.password = password;
+        this.number = number;
     }
 
 

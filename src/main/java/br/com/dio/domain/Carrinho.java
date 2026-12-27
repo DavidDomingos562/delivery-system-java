@@ -23,7 +23,6 @@ public class Carrinho {
             System.out.println("Comida não encontrdada no carrinho");
             return;
         }
-        comidas.remove(comida);
         System.out.println("Comida removida no carrinho");
 
     }
