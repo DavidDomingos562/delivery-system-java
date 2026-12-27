@@ -5,8 +5,13 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class Conexao {
-        public static Connection getConexao() throws SQLException {
-            return DriverManager.getConnection("jdbc:mysql://localhost:3308/anime_store", "root", "dvd123");
+    private static final String URL = System.getenv("DB_URL");
+    private static final String USER = System.getenv("DB_USER");
+    private static final String PASSWORD = System.getenv("DB_PASSWORD");
+
+
+    public static Connection getConexao() throws SQLException {
+            return DriverManager.getConnection(URL, USER,PASSWORD);
         }
 
 }
