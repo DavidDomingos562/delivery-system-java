@@ -29,8 +29,7 @@ public class Main {
             log.info("'[{}]' - {} | Descrição: {}", f.getId(), f.getNome(), f.getDescricao());
         }
 
+        res.delete(-8);
     }
-
-
 
 }

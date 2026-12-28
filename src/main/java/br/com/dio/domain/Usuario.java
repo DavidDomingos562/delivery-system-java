@@ -3,40 +3,21 @@ package br.com.dio.domain;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.ToString;
 
-import java.util.concurrent.atomic.AtomicInteger;
 
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Getter
+@ToString
+@Builder
 public class Usuario {
-    private static AtomicInteger GERADOR_ID = new AtomicInteger(1);
 
     @EqualsAndHashCode.Include
-    private final int id;
+    private int id;
 
     private String nome;
     private String email;
     private String password;
     private String number;
-
-    @Builder
-    public Usuario(String nome, String email, String password, String number) {
-        this.id = GERADOR_ID.getAndIncrement();
-        this.nome = nome;
-        this.email = email;
-        this.password = password;
-        this.number = number;
-    }
-
-
-    @Override
-    public String toString() {
-        return "Usuario{" +
-                "nome='" + nome + '\'' +
-                ", email='" + email + '\'' +
-                '}';
-    }
-
-
 
 }

@@ -4,16 +4,12 @@ import br.com.dio.domain.enums.Categoria;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
-
+import lombok.ToString;
 
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Getter
 @Builder
+@ToString
 public class Restaurante {
 
     @EqualsAndHashCode.Include
@@ -22,17 +18,4 @@ public class Restaurante {
     private String nome;
     private String descricao;
     private Categoria categoria;
-
-
-    @Override
-    public String toString() {
-        return "Restaurante{" +
-                "id=" + id +
-                ", nome='" + nome + '\'' +
-                ", descricao='" + descricao + '\'' +
-                ", categoria=" + categoria +
-                '}';
-    }
-
-
 }
