@@ -40,8 +40,8 @@ public class UsuarioRepository {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, usuario.getNome());
             ps.setString(2, usuario.getEmail());
-            ps.setString(4, usuario.getNumber());
-            ps.setInt(5, usuario.getId());
+            ps.setString(3, usuario.getNumber());
+            ps.setInt(4, usuario.getId());
             int rowsAffected = ps.executeUpdate();
             log.info("Usuario '{}' Updated successful, Rows Affected '{}'", usuario.getNome(), rowsAffected);
         } catch (SQLException e) {
@@ -49,7 +49,7 @@ public class UsuarioRepository {
         }
     }
 
-    public void updatPassword(Integer id, String newPassword){
+    public void updatePassword(Integer id, String newPassword){
         String sql = "UPDATE systemFood.users SET user_password = ?";
 
         try(Connection conn = Conexao.getConexao();
