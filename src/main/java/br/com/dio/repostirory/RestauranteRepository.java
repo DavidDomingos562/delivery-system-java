@@ -19,17 +19,6 @@ import java.util.List;
 @Log4j2
 public class RestauranteRepository {
 
-    /*
-    table restaurante
-    create table restaurante(
-	restaurante_id int primary key auto_increment,
-    restaurante_name varchar(50) not null,
-    restaurante_desc varchar(150) not null,
-    restaurante_categoria varchar(20) not null
-);
-
-     */
-
     public void save(Restaurante restaurante) {
         String sql = "INSERT INTO systemFood.restaurante (restaurante_name, restaurante_desc, restaurante_categoria) VALUES (?, ?, ?)";
 

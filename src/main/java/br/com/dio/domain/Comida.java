@@ -4,20 +4,19 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
+@Builder
 public class Comida {
+    private int id;
     private Restaurante restaurante;
     private String nome;
     private String descricao;
-    private double preco;
+    private BigDecimal preco;
 
-    @Builder
-    public Comida(String nome, String descricao, double preco) {
-        this.nome = nome;
-        this.descricao = descricao;
-        this.preco = preco;
-    }
+
 
 
     @Override
