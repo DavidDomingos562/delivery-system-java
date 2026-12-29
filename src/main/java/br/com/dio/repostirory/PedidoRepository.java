@@ -39,9 +39,10 @@ public class PedidoRepository {
             ps.setInt(1, pedido.getUsuario().getId());
             ps.setInt(2, pedido.getRestaurante().getId());
             ps.setTimestamp(3, Timestamp.valueOf(pedido.getDateTime()));
-            ps.setBigDecimal(4, pedido.getPreco());
+            ps.setBigDecimal(4, pedido.calcularPedido());
             ps.setString(5, pedido.getStatus().name());
-            ps.executeUpdate();
+            int rowsAffect = ps.executeUpdate();
+            log.info("Pedido Insert on database, Rows Affected '{}'",rowsAffect);
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (!rs.next()) {
@@ -72,18 +73,22 @@ public class PedidoRepository {
         }
     }
 
-    public void updateStatus(Pedido pedido) {
-        String sql = "UPDATE systemFood.pedido SET pedido_status = ? WHERE pedido_id = ?";
+    public boolean updateStatus(int pedidoId, int restauranteId, StatusPedido novoStatus) {
+        String sql = """
+            UPDATE systemFood.pedido SET pedido_status = ?
+            WHERE pedido_id = ? AND restaurante_id = ? AND pedido_status = ?
+            """;
 
         try (Connection conn = Conexao.getConexao();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, pedido.getStatus().name());
-            ps.setInt(2, pedido.getId());
-            int rowsAffected = ps.executeUpdate();
-            log.info("Status Updated Successful, Rows Affected '{}'", rowsAffected);
-
+            ps.setString(1, novoStatus.name());
+            ps.setInt(2, pedidoId);
+            ps.setInt(3, restauranteId);
+            ps.setString(4, StatusPedido.PENDENTE.name());
+            return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            log.error("Error While Update Status Pedido ", e);
+            log.error("Error while updating status of pedido '{}'", pedidoId, e);
+            return false;
         }
     }
 
@@ -102,6 +107,14 @@ public class PedidoRepository {
     }
 
     public List<Pedido> findAll() {
+        return buscarPedido(null);
+    }
+
+    public List<Pedido> findRestaurante(Integer idRestaurante){
+        return buscarPedido(idRestaurante);
+    }
+
+    private List<Pedido> buscarPedido(Integer restauranteId){
         String sql = """
         SELECT
             p.pedido_id,
@@ -116,10 +129,18 @@ public class PedidoRepository {
             INNER JOIN systemFood.users u ON p.user_id = u.user_id
             INNER JOIN systemFood.restaurante r ON p.restaurante_id = r.restaurante_id
         """;
+        if (restauranteId != null) {
+            sql += " WHERE p.restaurante_id = ?";
+        }
+
         List<Pedido> items = new ArrayList<>();
 
         try (Connection conn = Conexao.getConexao();
              PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            if (restauranteId != null) {
+                ps.setInt(1, restauranteId);
+            }
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
@@ -135,7 +156,6 @@ public class PedidoRepository {
                         .nome(rs.getString("restaurante_name"))
                         .build();
 
-
                 Pedido p = Pedido.builder()
                         .id(idPedido)
                         .usuario(u)
@@ -148,11 +168,11 @@ public class PedidoRepository {
 
                 items.add(p);
             }
-
         } catch (SQLException e) {
-            log.error("Erros While Finding All Pedido", e);
+            log.error("Error while finding pedidos", e);
         }
         return items;
+
     }
 
     private List<ItemPedido> findByItems(Connection conn, int idPedido) throws SQLException {

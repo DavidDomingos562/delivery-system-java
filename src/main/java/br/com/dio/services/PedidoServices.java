@@ -16,7 +16,10 @@ public class PedidoServices {
 
     public void save(Pedido pedido){
         Objects.requireNonNull(pedido, "Object Null");
-        if (!isValidData(pedido)){
+        if(!isValidUserId(pedido.getUsuario()))return;
+        if(!isValidRestaurantId(pedido.getRestaurante())) return;
+        if (pedido.getItemPedido() == null || pedido.getItemPedido().isEmpty()) {
+            log.warn("Pedido sem itens");
             return;
         }
         pedidoRepository.save(pedido);

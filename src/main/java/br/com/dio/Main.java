@@ -2,8 +2,10 @@ package br.com.dio;
 
 import br.com.dio.domain.*;
 import br.com.dio.domain.enums.Categoria;
+import br.com.dio.domain.enums.StatusPedido;
 import br.com.dio.domain.interfaces.Notificar;
 import br.com.dio.repostirory.ComidaRepository;
+import br.com.dio.repostirory.PedidoRepository;
 import br.com.dio.repostirory.RestauranteRepository;
 import br.com.dio.repostirory.UsuarioRepository;
 import br.com.dio.services.ComidaService;
@@ -14,6 +16,8 @@ import lombok.extern.log4j.Log4j2;
 
 import java.awt.datatransfer.ClipboardOwner;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,40 +30,34 @@ public class Main {
         UserServices userServices = new UserServices(urs);
         ComidaRepository comidaRepository = new ComidaRepository();
         ComidaService comidaService = new ComidaService(comidaRepository);
+        PedidoRepository pedidoRepository = new PedidoRepository();
+        PedidoServices pedidoServices = new PedidoServices(pedidoRepository);
 
 
         Restaurante restaurante = Restaurante.builder()
-                .id(2)
+                .id(8)
                 .build();
-        List<Restaurante> restaurantes = res.findByName("Val");
 
-//        for (Restaurante f : restaurantes){
-//            log.info("'[{}]' - {} | Descrição: {}", f.getId(), f.getNome(), f.getDescricao());
-//        }
+        Usuario usuario = Usuario.builder()
+                .id(1)
+                .build();
 
-//        Usuario usuario = Usuario.builder()
-//                .nome("Lucas")
-//                .email("lukinhasdograu12@gmail.com")
-//                .id(5)
-//                .password("lucas123")
-//                .number("(88)98854-1535")
-//                .build();
-//        List<Usuario> users = userServices.findAll();
-//        for (Usuario f : users){
-//            log.info("'[{}]' - {} | Email: {}", f.getId(), f.getNome(), f.getEmail());
-//        }
+        Comida comida = comidaService.findById(20);
 
-        Comida comida = Comida.builder()
-                .nome("Pizza FranBacon")
-                .preco(BigDecimal.valueOf(45))
-                .descricao("Massa Artesanal, Frango e Bacon, Cebola Caramelizada, Creme Chease")
+        ItemPedido i01 = ItemPedido.builder()
+                .comida(comida)
+                .quantidade(1)
+                .precoUnitario(comida.getPreco())
+                .build();
+        List<ItemPedido> itens = new ArrayList<>();
+        itens.add(i01);
+        Pedido p = Pedido.builder()
+                .usuario(usuario)
+                .itemPedido(itens)
                 .restaurante(restaurante)
                 .build();
 
-//        List<Comida> comidas = comidaService.findAll();
-//        for (Comida c : comidas){
-//            log.info("{} - {} - {}", c.getRestaurante().getNome(),c.getNome(), c.getPreco());
-//        }
+        pedidoServices.save(p);
     }
 
 }

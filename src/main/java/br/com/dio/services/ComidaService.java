@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Log4j2
 public class ComidaService {
@@ -22,6 +23,11 @@ public class ComidaService {
             return;
         }
         comidaRepository.save(comida);
+    }
+
+    public Comida findById(Integer id){
+        if(!isValidId(id))return null;
+        return comidaRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Comida Dont exist"));
     }
 
     public void update(Comida comida){
