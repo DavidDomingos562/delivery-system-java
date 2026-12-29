@@ -1,32 +1,76 @@
 package br.com.dio.services;
 
 import br.com.dio.domain.*;
-import br.com.dio.domain.interfaces.Notificar;
-
-import java.math.BigDecimal;
+import br.com.dio.repostirory.PedidoRepository;
+import lombok.extern.log4j.Log4j2;
 import java.util.List;
-
+import java.util.Objects;
+@Log4j2
 public class PedidoServices {
-//    private final Notificar notificar;
-//
-//    public PedidoServices(Notificar notificar) {
-//        this.notificar = notificar;
-//    }
-//
-//    public Pedido finalizarPedido(Usuario usuario, Carrinho carrinho) {
-//        List<ItemCarrinho> itens = carrinho.getComidas();
-//        if (itens.isEmpty()) {
-//            throw new IllegalArgumentException("Nenhum Item carrinho encontrado");
-//        }
-//        Restaurante restaurante = itens.getFirst().getComida().getRestaurante();
-//        BigDecimal total = carrinho.calcularTotal();
-//
-//        Pedido pedido = new Pedido(usuario, restaurante, itens, total);
-//        //restaurante.receberPedido(pedido);
-//        notificar.notificarPedido(pedido);
-//        carrinho.limparCarrinho();
-//
-//        return pedido;
-//
-//    }
+
+    private PedidoRepository pedidoRepository = new PedidoRepository();
+
+    public PedidoServices(PedidoRepository pedidoRepository) {
+        this.pedidoRepository = pedidoRepository;
+    }
+
+    public void save(Pedido pedido){
+        Objects.requireNonNull(pedido, "Object Null");
+        if (!isValidData(pedido)){
+            return;
+        }
+        pedidoRepository.save(pedido);
+    }
+
+    public void delete(Integer id){
+        if (!isValidId(id)){
+            return;
+        }
+        pedidoRepository.delete(id);
+    }
+
+    public List<Pedido> findAll(){
+        return pedidoRepository.findAll();
+    }
+
+    private boolean isValidName(String name){
+        if(name == null || name.isBlank()){
+            log.warn("Name Null or Blank");
+            return false;
+        }
+
+        return true;
+    }
+    private boolean isValidId(Integer id){
+        if(id == null || id < 0){
+            log.warn("Id Null or Negative");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean isValidUserId(Usuario usuario){
+        Objects.requireNonNull(usuario, "User null");
+        if(usuario.getId() == null || usuario.getId() <= 0){
+            log.warn("User Id Is null or Negative");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean isValidRestaurantId(Restaurante restaurante){
+        Objects.requireNonNull(restaurante, "Restaurante null");
+        if(restaurante.getId() == null || restaurante.getId() <=0){
+            log.warn("Restaurante Id Is null or Negative");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean isValidData(Pedido pedido){
+        if(!isValidName(pedido.getUsuario().getNome())) return false;
+        if(!isValidRestaurantId(pedido.getRestaurante())) return false;
+        if(!isValidUserId(pedido.getUsuario())) return false;
+        return true;
+    }
 }

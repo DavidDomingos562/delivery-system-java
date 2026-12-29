@@ -1,11 +1,8 @@
 package br.com.dio.repostirory;
-
 import br.com.dio.conn.Conexao;
 import br.com.dio.domain.Comida;
 import br.com.dio.domain.Restaurante;
-import br.com.dio.domain.enums.Categoria;
 import lombok.extern.log4j.Log4j2;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
