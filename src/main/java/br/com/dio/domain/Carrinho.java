@@ -1,5 +1,6 @@
 package br.com.dio.domain;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -47,12 +48,12 @@ public class Carrinho {
         }
     }
 
-    public double calcularTotal() {
-        double total = 0;
+    public BigDecimal calcularTotal() {
+        BigDecimal total = BigDecimal.ZERO;
         for (ItemCarrinho item : comidas) {
-            total += item.calcularCarrinho();
+            total = total.add(item.calcularCarrinho());
         }
-        System.out.printf("Total do carrinho: %.2f\n", total);
+        System.out.printf("Total do carrinho: %.2f%n", total);
         return total;
     }
 
