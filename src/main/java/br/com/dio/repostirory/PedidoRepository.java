@@ -4,6 +4,7 @@ import br.com.dio.conn.Conexao;
 import br.com.dio.domain.*;
 import br.com.dio.domain.enums.StatusPedido;
 import lombok.extern.log4j.Log4j2;
+
 import javax.swing.*;
 import java.sql.*;
 import java.util.ArrayList;
@@ -42,7 +43,7 @@ public class PedidoRepository {
             ps.setBigDecimal(4, pedido.calcularPedido());
             ps.setString(5, pedido.getStatus().name());
             int rowsAffect = ps.executeUpdate();
-            log.info("Pedido Insert on database, Rows Affected '{}'",rowsAffect);
+            log.info("Pedido Insert on database, Rows Affected '{}'", rowsAffect);
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (!rs.next()) {
@@ -73,23 +74,26 @@ public class PedidoRepository {
         }
     }
 
-    public boolean updateStatus(int pedidoId, int restauranteId, StatusPedido novoStatus) {
+    public boolean updateStatus(Pedido pedido) {
         String sql = """
-            UPDATE systemFood.pedido SET pedido_status = ?
-            WHERE pedido_id = ? AND restaurante_id = ? AND pedido_status = ?
-            """;
+                UPDATE systemFood.pedido SET pedido_status = ?
+                WHERE pedido_id = ? AND restaurante_id = ?
+                """;
 
         try (Connection conn = Conexao.getConexao();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, novoStatus.name());
-            ps.setInt(2, pedidoId);
-            ps.setInt(3, restauranteId);
-            ps.setString(4, StatusPedido.PENDENTE.name());
-            return ps.executeUpdate() == 1;
+            ps.setString(1, pedido.getStatus().name());
+            ps.setInt(2, pedido.getId());
+            ps.setInt(3, pedido.getRestaurante().getId());
+            int rowsAffected = ps.executeUpdate();
+            log.info("Status updated to '{}' successful, Rows Affected '{}'", pedido.getStatus(), rowsAffected);
+            return rowsAffected > 0;
+
         } catch (SQLException e) {
-            log.error("Error while updating status of pedido '{}'", pedidoId, e);
+            log.error("Error while updating status of pedido '{}'", pedido.getId(), e);
             return false;
         }
+
     }
 
     public void delete(int id) {
@@ -110,25 +114,25 @@ public class PedidoRepository {
         return buscarPedido(null);
     }
 
-    public List<Pedido> findRestaurante(Integer idRestaurante){
+    public List<Pedido> findRestaurante(Integer idRestaurante) {
         return buscarPedido(idRestaurante);
     }
 
-    private List<Pedido> buscarPedido(Integer restauranteId){
+    private List<Pedido> buscarPedido(Integer restauranteId) {
         String sql = """
-        SELECT
-            p.pedido_id,
-            p.pedido_data,
-            p.valor_total,
-            p.pedido_status,
-            u.user_id,
-            u.user_name,
-            r.restaurante_id,
-            r.restaurante_name
-        FROM systemFood.pedido p
-            INNER JOIN systemFood.users u ON p.user_id = u.user_id
-            INNER JOIN systemFood.restaurante r ON p.restaurante_id = r.restaurante_id
-        """;
+                SELECT
+                    p.pedido_id,
+                    p.pedido_data,
+                    p.valor_total,
+                    p.pedido_status,
+                    u.user_id,
+                    u.user_name,
+                    r.restaurante_id,
+                    r.restaurante_name
+                FROM systemFood.pedido p
+                    INNER JOIN systemFood.users u ON p.user_id = u.user_id
+                    INNER JOIN systemFood.restaurante r ON p.restaurante_id = r.restaurante_id
+                """;
         if (restauranteId != null) {
             sql += " WHERE p.restaurante_id = ?";
         }
@@ -177,14 +181,14 @@ public class PedidoRepository {
 
     private List<ItemPedido> findByItems(Connection conn, int idPedido) throws SQLException {
         String sql = """
-        SELECT i.quantidade, i.preco_unitario, c.comida_id, c.comida_name
-        FROM systemFood.item_pedido i
-            INNER JOIN systemFood.comida c ON i.comida_id = c.comida_id
-        WHERE i.pedido_id = ?
-        """;
+                SELECT i.quantidade, i.preco_unitario, c.comida_id, c.comida_name
+                FROM systemFood.item_pedido i
+                    INNER JOIN systemFood.comida c ON i.comida_id = c.comida_id
+                WHERE i.pedido_id = ?
+                """;
         List<ItemPedido> itens = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1 , idPedido);
+            ps.setInt(1, idPedido);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 Comida c = Comida.builder()

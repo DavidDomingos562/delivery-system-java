@@ -1,9 +1,6 @@
 package br.com.dio;
 
 import br.com.dio.domain.*;
-import br.com.dio.domain.enums.Categoria;
-import br.com.dio.domain.enums.StatusPedido;
-import br.com.dio.domain.interfaces.Notificar;
 import br.com.dio.repostirory.ComidaRepository;
 import br.com.dio.repostirory.PedidoRepository;
 import br.com.dio.repostirory.RestauranteRepository;
@@ -13,13 +10,9 @@ import br.com.dio.services.PedidoServices;
 import br.com.dio.services.RestauranteServices;
 import br.com.dio.services.UserServices;
 import lombok.extern.log4j.Log4j2;
-
-import java.awt.datatransfer.ClipboardOwner;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+
 
 @Log4j2
 public class Main {
@@ -39,14 +32,14 @@ public class Main {
                 .build();
 
         Usuario usuario = Usuario.builder()
-                .id(1)
+                .id(3)
                 .build();
 
         Comida comida = comidaService.findById(20);
 
         ItemPedido i01 = ItemPedido.builder()
                 .comida(comida)
-                .quantidade(1)
+                .quantidade(2)
                 .precoUnitario(comida.getPreco())
                 .build();
         List<ItemPedido> itens = new ArrayList<>();
@@ -57,7 +50,15 @@ public class Main {
                 .restaurante(restaurante)
                 .build();
 
-        pedidoServices.save(p);
+        List<Pedido> pedidos = pedidoServices.findAll();
+        log.info("ID PEDIDO | USER_NAME | COMIDA_NAME | PRECO");
+        for(Pedido pp : pedidos){
+
+            for (ItemPedido itenss : pp.getItemPedido()){
+                log.info("{} - {} - {} - {} - {}",pp.getId(), pp.getUsuario().getNome(),itenss.getComida().getNome(), pp.getPreco(), pp.getStatus());
+            }
+        }
+
     }
 
 }

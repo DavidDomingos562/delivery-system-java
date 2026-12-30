@@ -25,6 +25,15 @@ public class PedidoServices {
         pedidoRepository.save(pedido);
     }
 
+    public boolean updateStatus(Pedido pedido){
+        Objects.requireNonNull(pedido, "Pedido Null");
+        if(!isValidId(pedido.getId())) return false;
+        if(!isValidRestaurantId(pedido.getRestaurante()))return false;
+        if(pedido.getStatus() == null) return false;
+        return pedidoRepository.updateStatus(pedido);
+
+    }
+
     public void delete(Integer id){
         if (!isValidId(id)){
             return;
@@ -67,13 +76,6 @@ public class PedidoServices {
             log.warn("Restaurante Id Is null or Negative");
             return false;
         }
-        return true;
-    }
-
-    private boolean isValidData(Pedido pedido){
-        if(!isValidName(pedido.getUsuario().getNome())) return false;
-        if(!isValidRestaurantId(pedido.getRestaurante())) return false;
-        if(!isValidUserId(pedido.getUsuario())) return false;
         return true;
     }
 }
