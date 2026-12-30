@@ -1,153 +1,241 @@
-# delivery-system-java
+# Delivery System Java
 
-Sistema de delivery de comida feito em **Java**, rodando no console. Ele simula o fluxo básico de um app de pedidos: cadastro de usuários e restaurantes, cardápio, carrinho de compras e o pedido sendo recebido e aceito pelo restaurante.
+Sistema de delivery de comida desenvolvido em **Java**, executado pelo console e integrado a um banco de dados **MySQL**.
 
-> Projeto de estudo para praticar Programação Orientada a Objetos, padrões de projeto e organização em camadas.
+O projeto simula o fluxo básico de uma aplicação de delivery, permitindo o gerenciamento de usuários, restaurantes, comidas, carrinhos e pedidos, com persistência de dados em banco de dados.
+
+> Projeto desenvolvido para praticar Programação Orientada a Objetos, JDBC, SQL, Docker, arquitetura em camadas e organização de código.
 
 ---
 
 ## Funcionalidades
 
-- **Usuários:** cadastro de clientes (nome e e-mail).
-- **Restaurantes:** cadastro com nome, descrição e categoria (`PIZZARIA`, `HAMBUERGUERIA`, `SORVETERIA`, `PASTELARIA`, `GERAL`).
-- **Cardápio:** adicionar, remover e listar comidas de cada restaurante.
-- **Carrinho:**
-  - adicionar comida com quantidade;
-  - remover um item inteiro ou apenas uma unidade;
-  - limpar o carrinho;
-  - calcular o total.
-- **Pedidos:**
-  - finalizar o pedido a partir do carrinho;
-  - o restaurante recebe o pedido e pode **aceitar** ou **cancelar**;
-  - status do pedido: `PENDENTE`, `ACEITO` ou `CANCELADO` (um pedido só pode ser respondido uma vez).
-- **Notificação:** o restaurante é notificado no console quando chega um novo pedido.
+### 👤 Usuários
+- Cadastro de usuários.
+- Atualização de dados.
+- Exclusão de usuários.
+- Listagem de usuários.
+- Busca por e-mail.
+- Autenticação de usuários (login).
+- Atualização de senha.
+- Criptografia de senhas utilizando BCrypt.
+
+### 🏪 Restaurantes
+- Cadastro de restaurantes.
+- Atualização de informações.
+- Exclusão de restaurantes.
+- Listagem de restaurantes.
+- Busca por nome.
+- Categorias disponíveis:
+  - `PIZZARIA`
+  - `HAMBUERGUERIA`
+  - `SORVETERIA`
+  - `PASTELARIA`
+  - `GERAL`
+
+### 🍕 Cardápio
+- Cadastro de comidas.
+- Atualização de informações.
+- Exclusão de comidas.
+- Listagem de comidas.
+- Busca por ID.
+- Busca por nome.
+- Associação das comidas aos restaurantes.
+
+### 🛒 Carrinho
+- Adicionar comidas com quantidade.
+- Remover itens.
+- Calcular o valor total.
+- Armazenar informações dos itens do pedido.
+
+### 📦 Pedidos
+- Criação de pedidos.
+- Associação do pedido a um usuário e restaurante.
+- Persistência dos itens do pedido.
+- Armazenamento do preço unitário e quantidade de cada item.
+- Consulta de pedidos.
+- Consulta de pedidos associados a um restaurante.
+- Atualização do status.
+- Exclusão de pedidos.
+
+**Status disponíveis:**
+
+- `PENDENTE`
+- `CONFIRMADO`
+- `EM_PREPARACAO`
+- `SAIU_PARA_ENTREGA`
+- `ENTREGUE`
+- `CANCELADO`
 
 ---
 
-## Tecnologias
+## 🛠️ Tecnologias utilizadas
 
-- Java 21
-- Maven
-- [Lombok](https://projectlombok.org/) (`@Getter`, `@Setter`, `@Build`, `@RequiredArgsConstructor`, `@AllArgsConstructor`, `@EqualsAndHashCode`)
+- **Java 21** — Linguagem principal.
+- **Maven** — Gerenciamento de dependências.
+- **JDBC** — Comunicação entre Java e banco de dados.
+- **MySQL** — Banco de dados relacional.
+- **Docker** — Gerenciamento do ambiente do banco de dados.
+- **Lombok** — Redução de código repetitivo.
+- **Log4j2** — Sistema de logs.
+- **jBCrypt** — Hash de senhas.
 
 ---
 
 ## 🗂️ Estrutura do projeto
 
-```
+```text
 SystemFood/
+├── docker-compose.yml
 ├── pom.xml
-└── src/main/java/br/com/dio/
-    ├── Main.java                      # Ponto de entrada com um exemplo de uso
-    ├── domain/
-    │   ├── Carrinho.java
-    │   ├── Comida.java
-    │   ├── ItemCarrinho.java
-    │   ├── NotificadorConsole.java    # Implementação de Notificar via console
-    │   ├── Pedido.java
-    │   ├── Restaurante.java
-    │   ├── Usuario.java
-    │   ├── enums/
-    │   │   ├── Categoria.java
-    │   │   └── StatusPedido.java
-    │   └── interfaces/
-    │       └── Notificar.java
-    ├── repostirory/                   # Armazenamento em memória
-    │   ├── RestauranteRepository.java
-    │   └── UsuarioRepository.java
-    └── services/                      # Regras de negócio
-        ├── PedidoServices.java
-        ├── RestauranteServices.java
-        └── UserServices.java
+├── .gitignore
+└── src/
+    └── main/
+        ├── java/
+        │   └── br/com/dio/
+        │       ├── Main.java
+        │       ├── conn/
+        │       │   └── Conexao.java
+        │       ├── domain/
+        │       │   ├── Carrinho.java
+        │       │   ├── Comida.java
+        │       │   ├── ItemPedido.java
+        │       │   ├── Pedido.java
+        │       │   ├── Restaurante.java
+        │       │   ├── Usuario.java
+        │       │   └── enums/
+        │       │       ├── Categoria.java
+        │       │       └── StatusPedido.java
+        │       ├── repostirory/
+        │       │   ├── ComidaRepository.java
+        │       │   ├── PedidoRepository.java
+        │       │   ├── RestauranteRepository.java
+        │       │   └── UsuarioRepository.java
+        │       └── services/
+        │           ├── ComidaService.java
+        │           ├── PedidoServices.java
+        │           ├── RestauranteServices.java
+        │           └── UserServices.java
+        └── resources/
+            └── log4j2.xml
 ```
 
-### Arquitetura
+---
 
-O projeto é dividido em camadas:
+## 🏗️ Arquitetura
+
+O projeto utiliza uma arquitetura dividida em camadas, buscando separar as responsabilidades da aplicação.
 
 | Camada | Responsabilidade |
 |---|---|
-| `domain` | Entidades e regras próprias de cada objeto (carrinho, pedido, restaurante...) |
-| `repostirory` | Guarda os dados em listas na memória |
-| `services` | Orquestra os casos de uso (cadastrar, adicionar comida, finalizar pedido) |
+| `domain` | Representação das entidades e objetos de domínio. |
+| `repostirory` | Acesso ao banco de dados e operações de persistência utilizando JDBC. |
+| `services` | Validações e regras de negócio da aplicação. |
+| `conn` | Gerenciamento da conexão com o banco de dados. |
 
 ### Conceitos aplicados
 
-- **Builder** em `Restaurante` e `Usuario`, com validação dos campos obrigatórios.
-- **Interface e polimorfismo:** `Notificar` permite trocar a forma de notificar (hoje console, amanhã e-mail ou push) sem mexer em `PedidoServices`.
-- **Injeção de dependência** pelo construtor nos serviços.
-- **Enums** para categoria e status do pedido.
-- **Encapsulamento:** listas devolvidas de forma imutável (`List.copyOf`, `Collections.unmodifiableList`).
-- **Streams e `Optional`** na busca e agrupamento de restaurantes.
+- **Programação Orientada a Objetos:** encapsulamento, abstração e organização das entidades.
+- **Injeção de dependência:** utilização de construtores para fornecer as dependências aos serviços.
+- **JDBC:** utilização de `Connection`, `PreparedStatement` e `ResultSet`.
+- **PreparedStatement:** execução de consultas parametrizadas.
+- **Transações SQL:** utilização de `commit` e `rollback` para operações relacionadas a pedidos.
+- **Generated Keys:** recuperação dos IDs gerados automaticamente pelo banco de dados.
+- **Batch Processing:** inserção de múltiplos itens de pedido.
+- **JOINs:** relacionamento e recuperação de informações de diferentes tabelas.
+- **Enums:** representação dos status dos pedidos e categorias dos restaurantes.
+- **Lombok:** redução de código repetitivo.
+- **BCrypt:** armazenamento de senhas utilizando hash.
 
 ---
 
-## ▶️ Como executar
+## ⚙️ Como executar
 
 ### Pré-requisitos
 
-- [JDK 21](https://adoptium.net/) ou superior
-- [Maven](https://maven.apache.org/) (opcional, caso use uma IDE)
+- JDK 21 ou superior.
+- Maven.
+- Docker e Docker Compose.
+- IntelliJ IDEA ou outra IDE Java.
 
-### Pela IDE (recomendado)
-
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/DavidDomingos562/SystemFood.git
-   ```
-2. Abra a pasta no IntelliJ IDEA.
-3. Ative o processamento de anotações (*Annotation Processing*) para o Lombok funcionar.
-4. Execute a classe `br.com.dio.Main`.
-
-### Pelo terminal
+### 1. Clone o repositório
 
 ```bash
 git clone https://github.com/DavidDomingos562/SystemFood.git
+
 cd SystemFood
-mvn compile
-java -cp target/classes br.com.dio.Main
+```
+
+### 2. Configure as variáveis de ambiente
+
+Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:
+
+```env
+MYSQL_ROOT_PASSWORD=sua_senha_root
+MYSQL_DATABASE=systemFood
+MYSQL_USER=seu_usuario
+MYSQL_PASSWORD=sua_senha
+
+DB_URL=jdbc:mysql://localhost:3308/systemFood
+DB_USER=seu_usuario
+DB_PASSWORD=sua_senha
+```
+
+As variáveis `DB_URL`, `DB_USER` e `DB_PASSWORD` são utilizadas pela classe `Conexao` para estabelecer a conexão JDBC.
+
+**Importante:** o arquivo `.env` está incluído no `.gitignore`. Não publique suas credenciais no GitHub.
+
+### 3. Inicie o banco de dados
+
+Na raiz do projeto, execute:
+
+```bash
+docker compose up -d
+```
+
+O Docker iniciará o container MySQL, disponibilizando a conexão pela porta `3308` da máquina local.
+
+### 4. Configure o banco de dados
+
+Certifique-se de que o banco `systemFood` e suas tabelas estejam criados antes de executar a aplicação.
+
+### 5. Execute a aplicação
+
+Abra o projeto no IntelliJ IDEA, aguarde o Maven carregar as dependências e execute:
+
+```text
+br.com.dio.Main
 ```
 
 ---
 
-## 💡 Exemplo de uso
+## 📚 Banco de dados
 
-O `Main` já traz um fluxo completo de demonstração:
+A aplicação utiliza MySQL para armazenar as informações de:
 
-```java
-// Cadastra usuários e restaurantes
-Usuario marissol = usuarioServices.cadastrarUsuario("Marissol", "marissol12@gmail.com");
-Restaurante valPizzaria = restauranteServices.cadastrarRestaurante(
-        "Pizzaria do Val", "A melhor pizzaria do cariri", Categoria.PIZZARIA);
+- Usuários.
+- Restaurantes.
+- Comidas.
+- Pedidos.
+- Itens dos pedidos.
 
-// Adiciona comidas ao cardápio (1 = id do restaurante)
-Comida calabresa = restauranteServices.adicionarComida(1,
-        new Comida("Pizza de Calabresa", "Massa Artesanal com cheddar", 59.99));
-
-// Monta o carrinho e finaliza o pedido
-Carrinho carrinho = new Carrinho();
-carrinho.adicionarComida(calabresa, 2);
-Pedido pedido = pedidoServices.finalizarPedido(marissol, carrinho);
-
-// O restaurante aceita e confere os pedidos recebidos
-valPizzaria.aceitar(pedido);
-valPizzaria.verPedidosRecebidos();
-```
+A comunicação com o banco é realizada por meio de JDBC, utilizando repositórios responsáveis pelas operações de persistência.
 
 ---
 
 ## 🚧 Próximos passos
 
-- [ ] Impedir que o carrinho misture comidas de restaurantes diferentes
-- [ ] Menu interativo no console (com `Scanner`)
-- [ ] Persistência em banco de dados (JDBC ou JPA)
-- [ ] Testes unitários com JUnit
-- [ ] Novas formas de notificação (e-mail, push)
-- [ ] Transformar em API REST com Spring Boot
+- [ ] Implementar testes unitários com JUnit.
+- [ ] Melhorar o tratamento e a propagação de exceções.
+- [ ] Aprimorar as regras de transição dos status dos pedidos.
+- [ ] Implementar um menu interativo no console.
+- [ ] Melhorar a documentação e automatizar a criação do banco de dados.
+- [ ] Desenvolver uma API REST utilizando Spring Boot.
 
 ---
 
-## 👤 Autor
+## 👨‍💻 Autor
 
 **David Domingos**
-[github.com/DavidDomingos562](https://github.com/DavidDomingos562)
+
+[GitHub](https://github.com/DavidDomingos562)
