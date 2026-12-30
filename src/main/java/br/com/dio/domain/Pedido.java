@@ -1,51 +1,31 @@
 package br.com.dio.domain;
 
 import br.com.dio.domain.enums.StatusPedido;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.*;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
-@RequiredArgsConstructor
 @Getter
+@Setter
+@Builder
+@AllArgsConstructor
 public class Pedido {
+    private Integer id;
     private final Usuario usuario;
     private final Restaurante restaurante;
-    private final List<ItemCarrinho> itens;
-    private final double preco;
+    @Builder.Default
+    private LocalDateTime dateTime = LocalDateTime.now();
+    private final List<ItemPedido> itemPedido;
+    private BigDecimal preco;
+    @Builder.Default
     private StatusPedido status =  StatusPedido.PENDENTE;
 
-    public void aceita() {
-        responder(StatusPedido.ACEITO);
+    public BigDecimal calcularPedido(){
+        return itemPedido.stream().map(b -> b.getPrecoUnitario().multiply(BigDecimal.valueOf(b.getQuantidade())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public void cancelar() {
-        responder(StatusPedido.CANCELADO);
-    }
 
-    public void responder(StatusPedido novoStatus) {
-        if (status != StatusPedido.PENDENTE) {
-            throw new IllegalArgumentException("Esse pedido ja foi respondido");
-        }
-        status = novoStatus;
-
-    }
-    public String todosPedidos(){
-        StringBuilder sb = new StringBuilder();
-        for (ItemCarrinho item : itens) {
-            sb.append(item.getComida().getNome()).append(", ");
-        }
-        return sb.toString();
-
-    }
-    @Override
-    public String toString() {
-        return "Pedido{" +
-                usuario +
-                ", restaurante=" + restaurante.getNome() +
-                ", itens=" + todosPedidos() +
-                ", preco=" + preco +
-                ", status=" + status +
-                '}';
-    }
 }

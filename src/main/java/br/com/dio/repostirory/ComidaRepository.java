@@ -3,7 +3,6 @@ package br.com.dio.repostirory;
 import br.com.dio.conn.Conexao;
 import br.com.dio.domain.Comida;
 import br.com.dio.domain.Restaurante;
-import br.com.dio.domain.enums.Categoria;
 import lombok.extern.log4j.Log4j2;
 
 import java.sql.Connection;
@@ -12,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Log4j2
 public class ComidaRepository {
@@ -62,15 +62,37 @@ public class ComidaRepository {
 
     }
 
+    public Optional<Comida> findById(Integer id) {
+        String sql = "SELECT comida_id,comida_name,comida_preco FROM systemFood.comida WHERE comida_id = ?";
+
+        try (Connection conn = Conexao.getConexao();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return Optional.of(Comida.builder()
+                        .id(rs.getInt("comida_id"))
+                        .nome(rs.getString("comida_name"))
+                        .preco(rs.getBigDecimal("comida_preco"))
+                        .build());
+            }
+
+        } catch (SQLException e) {
+            log.error("Error while finding comida by id", e);
+        }
+        return Optional.empty();
+    }
+
     public List<Comida> findAll() {
         String sql = "SELECT c.comida_name, c.comida_preco, r.restaurante_name " +
                 "FROM systemFood.comida c " +
                 "INNER JOIN systemFood.restaurante r ON c.restaurante_id_comida = r.restaurante_id";
         List<Comida> comidas = new ArrayList<>();
         try (Connection conn = Conexao.getConexao();
-             PreparedStatement ps = conn.prepareStatement(sql)){
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ResultSet rs = ps.executeQuery();
-            while (rs.next()){
+            while (rs.next()) {
                 Restaurante r = Restaurante.builder()
                         .nome(rs.getString("restaurante_name"))
                         .build();
@@ -83,7 +105,7 @@ public class ComidaRepository {
                 comidas.add(c);
             }
 
-        }catch (SQLException e){
+        } catch (SQLException e) {
             log.error("Erros While Finding All Comida", e);
         }
         return comidas;
@@ -97,10 +119,10 @@ public class ComidaRepository {
                 """;
         List<Comida> restaurantes = new ArrayList<>();
         try (Connection conn = Conexao.getConexao();
-             PreparedStatement ps = conn.prepareStatement(sql)){
-            ps.setString(1,"%"+name+"%");
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, "%" + name + "%");
             ResultSet rs = ps.executeQuery();
-            while (rs.next()){
+            while (rs.next()) {
                 Restaurante r = Restaurante.builder()
                         .nome(rs.getString("restaurante_name"))
                         .build();
@@ -113,7 +135,7 @@ public class ComidaRepository {
                 restaurantes.add(c);
             }
 
-        }catch (SQLException e){
+        } catch (SQLException e) {
             log.error("Erros While Finding Comida", e);
         }
         return restaurantes;

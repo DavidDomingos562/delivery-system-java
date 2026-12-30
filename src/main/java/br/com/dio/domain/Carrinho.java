@@ -6,14 +6,14 @@ import java.util.Iterator;
 import java.util.List;
 
 public class Carrinho {
-    private List<ItemCarrinho> comidas = new ArrayList<>();
+    private List<ItemPedido> comidas = new ArrayList<>();
 
     public void adicionarComida(Comida comida, int quantidade) {
         if (comida == null || quantidade <= 0) {
             System.out.println("Algo deu Errado");
             return;
         }
-        ItemCarrinho item = new ItemCarrinho(comida, quantidade);
+        ItemPedido item = ItemPedido.builder().comida(comida).quantidade(quantidade).build();
         comidas.add(item);
         System.out.println(quantidade + " " + comida.getNome() + " Adicionado Ao carrinho");
 
@@ -33,10 +33,10 @@ public class Carrinho {
     }
 
     public void removerUmaUnidade(Comida comida) {
-        Iterator<ItemCarrinho> it = comidas.iterator();
+        Iterator<ItemPedido> it = comidas.iterator();
 
         while (it.hasNext()) {
-            ItemCarrinho item = it.next();
+            ItemPedido item = it.next();
             if (item.getComida().equals(comida)) {
                 if(item.getQuantidade() > 1) {
                     item.diminuirUmaUnidade();
@@ -50,7 +50,7 @@ public class Carrinho {
 
     public BigDecimal calcularTotal() {
         BigDecimal total = BigDecimal.ZERO;
-        for (ItemCarrinho item : comidas) {
+        for (ItemPedido item : comidas) {
             total = total.add(item.calcularCarrinho());
         }
         System.out.printf("Total do carrinho: %.2f%n", total);
@@ -59,12 +59,12 @@ public class Carrinho {
 
     public void mostrarCarrinho() {
         System.out.println("CARRINHO \uD83D\uDED2");
-        for (ItemCarrinho item : comidas) {
+        for (ItemPedido item : comidas) {
             System.out.println(item.getComida() + " x" + item.getQuantidade());
         }
     }
 
-    public List<ItemCarrinho> getComidas() {
+    public List<ItemPedido> getComidas() {
         return List.copyOf(comidas);
     }
 }

@@ -13,7 +13,7 @@ import lombok.ToString;
 public class Usuario {
 
     @EqualsAndHashCode.Include
-    private int id;
+    private Integer id;
 
     private String nome;
     private String email;
