@@ -10,7 +10,7 @@ O projeto simula o fluxo básico de uma aplicação de delivery, permitindo o ge
 
 ## Funcionalidades
 
-### 👤 Usuários
+### Usuários
 - Cadastro de usuários.
 - Atualização de dados.
 - Exclusão de usuários.
@@ -20,7 +20,7 @@ O projeto simula o fluxo básico de uma aplicação de delivery, permitindo o ge
 - Atualização de senha.
 - Criptografia de senhas utilizando BCrypt.
 
-### 🏪 Restaurantes
+### Restaurantes
 - Cadastro de restaurantes.
 - Atualização de informações.
 - Exclusão de restaurantes.
@@ -33,7 +33,7 @@ O projeto simula o fluxo básico de uma aplicação de delivery, permitindo o ge
   - `PASTELARIA`
   - `GERAL`
 
-### 🍕 Cardápio
+### Cardápio
 - Cadastro de comidas.
 - Atualização de informações.
 - Exclusão de comidas.
@@ -42,13 +42,13 @@ O projeto simula o fluxo básico de uma aplicação de delivery, permitindo o ge
 - Busca por nome.
 - Associação das comidas aos restaurantes.
 
-### 🛒 Carrinho
+### Carrinho
 - Adicionar comidas com quantidade.
 - Remover itens.
 - Calcular o valor total.
 - Armazenar informações dos itens do pedido.
 
-### 📦 Pedidos
+### Pedidos
 - Criação de pedidos.
 - Associação do pedido a um usuário e restaurante.
 - Persistência dos itens do pedido.
@@ -122,7 +122,7 @@ SystemFood/
 
 ---
 
-## 🏗️ Arquitetura
+## Arquitetura
 
 O projeto utiliza uma arquitetura dividida em camadas, buscando separar as responsabilidades da aplicação.
 
@@ -209,7 +209,7 @@ br.com.dio.Main
 
 ---
 
-## 📚 Banco de dados
+## Banco de dados
 
 A aplicação utiliza MySQL para armazenar as informações de:
 
@@ -220,19 +220,6 @@ A aplicação utiliza MySQL para armazenar as informações de:
 - Itens dos pedidos.
 
 A comunicação com o banco é realizada por meio de JDBC, utilizando repositórios responsáveis pelas operações de persistência.
-
----
-
-## 🚧 Próximos passos
-
-- [ ] Implementar testes unitários com JUnit.
-- [ ] Melhorar o tratamento e a propagação de exceções.
-- [ ] Aprimorar as regras de transição dos status dos pedidos.
-- [ ] Implementar um menu interativo no console.
-- [ ] Melhorar a documentação e automatizar a criação do banco de dados.
-- [ ] Desenvolver uma API REST utilizando Spring Boot.
-
----
 
 ## 👨‍💻 Autor
 
